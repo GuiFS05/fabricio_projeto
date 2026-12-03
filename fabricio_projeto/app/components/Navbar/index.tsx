@@ -1,20 +1,39 @@
+import Link from 'next/link'
+import NavItem, { NavItemInterface } from '../NavItem'
+
 export default function NavBar() {
+    const items: NavItemInterface[] = [
+        {
+            url: "/",
+            label: "Início",
+        },
+        {
+            url: "/produtos",
+            label: "Produtos",
+        },
+        {
+            url: "/pedidos",
+            label: "Pedidos",
+        },
+        {
+            url: "/gerenciamento",
+            label: "Gerenciamento",
+        },
+    ]
+
     return (
-        <div>
             <header>
                 <nav className = "navbar">
-                    <ul className = "navItems">
-                        <li className = "navItems"><a href="/produtos">Produtos</a></li>
-                    </ul>
-                    <ul className = "navItems">
-                        <li className = "navItems"><a href="/produtos">Pedidos</a></li>
-                    </ul>
-                    <ul className = "navItems">
-                        <li className = "navItems"><a href="/produtos">Gerenciamento</a></li>
+                    <ul className = "nav-items">
+                        {items.map((item, index) => (
+                            <NavItem
+                                key={index}
+                                url={item.url}
+                                label={item.label} 
+                            />                       
+                    ))}
                     </ul>
                 </nav>
             </header>
-        </div>
-
     );
 }
