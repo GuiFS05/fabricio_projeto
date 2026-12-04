@@ -1,5 +1,8 @@
+"use client"
+
 import Link from 'next/link'
 import NavItem, { NavItemInterface } from '../NavItem'
+import { usePathname } from 'next/navigation';
 
 export default function NavBar() {
     const items: NavItemInterface[] = [
@@ -8,18 +11,20 @@ export default function NavBar() {
             label: "Início",
         },
         {
-            url: "/produtos",
+            url: "/Produtos",
             label: "Produtos",
         },
         {
-            url: "/pedidos",
+            url: "/Pedidos",
             label: "Pedidos",
         },
         {
-            url: "/gerenciamento",
+            url: "/Gerenciamento",
             label: "Gerenciamento",
         },
     ]
+
+    const pathname = usePathname();
 
     return (
             <header>
@@ -30,6 +35,7 @@ export default function NavBar() {
                                 key={index}
                                 url={item.url}
                                 label={item.label} 
+                                isActive={item.url === "/" ? pathname === "/" : pathname.startsWith(item.url)}
                             />                       
                     ))}
                     </ul>

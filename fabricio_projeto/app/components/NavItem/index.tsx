@@ -3,6 +3,7 @@ import Link from "next/link"
 export interface NavItemInterface {
     url: string;
     label: string;
+    isActive?: boolean;
 }
 
 export default function NavItem (props: NavItemInterface) {
