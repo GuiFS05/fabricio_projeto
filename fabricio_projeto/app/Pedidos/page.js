@@ -33,11 +33,11 @@ export default function requirements() {
                     <h2>Pedidos Realizados</h2>
                     <p>Aqui estara a barra de busca e a tabela...</p>
                 </section>
-                
+
             </main>
 
             <footer className="pedidos-footer">
-
+                <p>Sistema de Estoque • Projeto de Programação Web</p>
             </footer>
         </div>
     )
