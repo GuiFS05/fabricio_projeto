@@ -1,0 +1,40 @@
+.pagina-pedidos{
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f8;
+    color: #333;
+}
+
+.pedidos-header {
+    background-color: #ffffff;
+}
+
+.pedidos-header h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    color: #1e293b;
+}
+
+.pedidos-header p {
+    margin: 4px 0 0;
+    margin-bottom: 20px;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.btn-voltar {
+    text-decoration: none;
+    color: #2563eb;
+    font-weight: bold;
+    padding: 8px 16px;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.btn-voltar:hover {
+    background-color: #2563eb;
+    color: #ffffff;
+}

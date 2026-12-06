@@ -5,10 +5,10 @@ export default function requirements() {
         <div className="pagina-pedidos">
             <header className="pedidos-header">
                 <div>
-                    <h1>Gestao de Pedidos</h1>
-                    <p>Controle de compras e reposicao de estoque</p>
+                    <h1>Gestão de Pedidos</h1>
+                    <p>Controle de compras e reposição de estoque</p>
                 </div>
-                <a href="../" className="btn-voltar">Voltar ao inicio</a>
+                <a href="../" className="btn-voltar">Voltar ao Início</a>
             </header>
 
             <main className="pedidos-main">
