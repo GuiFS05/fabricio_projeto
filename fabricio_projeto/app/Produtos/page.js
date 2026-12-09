@@ -4,35 +4,76 @@
 import { useState } from 'react';
 import './style.css';
 
-export default function Produtos() {
+export default function ProdutosPage() {
+  const [produtos, setProdutos] = useState([]);
+
   const [nome, setNome] = useState('');
   const [categoria, setCategoria] = useState('');
   const [preco, setPreco] = useState('');
-  const [quantidade, setQuantidade] = useState('');
+  const [quantidade, setQuantidade] = useState(1);
   const [descricao, setDescricao] = useState('');
-
-  const [produtos, setProdutos] = useState([]);
   const [pesquisa, setPesquisa] = useState('');
   const [produtoEditando, setProdutoEditando] = useState(null);
 
-  function cadastrarProduto(e) {
+  const totalProdutos = produtos.length;
+
+  const totalEstoque = produtos.reduce(
+    (total, produto) => total + produto.quantidade,
+    0
+  );
+
+  const valorEstoque = produtos.reduce(
+    (total, produto) => total + produto.preco * produto.quantidade,
+    0
+  );
+
+  const produtosFiltrados = produtos.filter((produto) =>
+    `${produto.nome} ${produto.categoria}`
+      .toLowerCase()
+      .includes(pesquisa.toLowerCase())
+  );
+
+  function limparFormulario() {
+    setNome('');
+    setCategoria('');
+    setPreco('');
+    setQuantidade(1);
+    setDescricao('');
+    setProdutoEditando(null);
+  }
+
+  function handleSubmit(e) {
     e.preventDefault();
 
-    if (!nome.trim() || !categoria.trim() || !preco || !quantidade) {
-      alert('Preencha todos os campos obrigatórios.');
+    if (!nome.trim() || !categoria.trim() || Number(preco) <= 0 || Number(quantidade) < 0) {
+      alert('Preencha os campos obrigatórios corretamente.');
       return;
     }
 
-    const novoProduto = {
-      id: Date.now(),
-      nome,
-      categoria,
+    const dadosProduto = {
+      nome: nome.trim(),
+      categoria: categoria.trim(),
       preco: Number(preco),
       quantidade: Number(quantidade),
-      descricao,
+      descricao: descricao.trim(),
     };
 
-    setProdutos((produtosAtuais) => [...produtosAtuais, novoProduto]);
+    if (produtoEditando !== null) {
+      setProdutos((atuais) =>
+        atuais.map((produto) =>
+          produto.id === produtoEditando
+            ? { ...produto, ...dadosProduto }
+            : produto
+        )
+      );
+    } else {
+      const novoProduto = {
+        id: Date.now(),
+        ...dadosProduto,
+      };
+
+      setProdutos((atuais) => [novoProduto, ...atuais]);
+    }
 
     limparFormulario();
   }
@@ -42,34 +83,10 @@ export default function Produtos() {
     setNome(produto.nome);
     setCategoria(produto.categoria);
     setPreco(String(produto.preco));
-    setQuantidade(String(produto.quantidade));
+    setQuantidade(produto.quantidade);
     setDescricao(produto.descricao);
-  }
 
-  function salvarEdicao(e) {
-    e.preventDefault();
-
-    if (!nome.trim() || !categoria.trim() || !preco || !quantidade) {
-      alert('Preencha todos os campos obrigatórios.');
-      return;
-    }
-
-    setProdutos((produtosAtuais) =>
-      produtosAtuais.map((produto) =>
-        produto.id === produtoEditando
-          ? {
-              ...produto,
-              nome,
-              categoria,
-              preco: Number(preco),
-              quantidade: Number(quantidade),
-              descricao,
-            }
-          : produto
-      )
-    );
-
-    limparFormulario();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   function excluirProduto(id) {
@@ -79,8 +96,8 @@ export default function Produtos() {
 
     if (!confirmar) return;
 
-    setProdutos((produtosAtuais) =>
-      produtosAtuais.filter((produto) => produto.id !== id)
+    setProdutos((atuais) =>
+      atuais.filter((produto) => produto.id !== id)
     );
 
     if (produtoEditando === id) {
@@ -88,204 +105,246 @@ export default function Produtos() {
     }
   }
 
-  function limparFormulario() {
-    setNome('');
-    setCategoria('');
-    setPreco('');
-    setQuantidade('');
-    setDescricao('');
-    setProdutoEditando(null);
+  function formatarMoeda(valor) {
+    return valor.toLocaleString('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    });
   }
 
-  const produtosFiltrados = produtos.filter(
-    (produto) =>
-      produto.nome.toLowerCase().includes(pesquisa.toLowerCase()) ||
-      produto.categoria.toLowerCase().includes(pesquisa.toLowerCase())
-  );
-
-  const totalProdutos = produtos.length;
-
-  const totalUnidades = produtos.reduce(
-    (total, produto) => total + produto.quantidade,
-    0
-  );
-
-  const valorTotalEstoque = produtos.reduce(
-    (total, produto) => total + produto.preco * produto.quantidade,
-    0
-  );
-
   return (
-    <main className="produtos-container">
+    <div className="pagina-produtos">
+
       <header className="produtos-header">
-        <h1>Produtos</h1>
-        <p>Gerencie os produtos do seu estoque.</p>
+        <div className="header-conteudo">
+          <a href="/" className="btn-voltar">← Voltar</a>
+
+          <div className="header-titulos">
+            <h1>Gestão de Produtos</h1>
+            <p>Controle e gerenciamento de produtos em estoque</p>
+          </div>
+
+          <div className="header-espaco"></div>
+        </div>
       </header>
 
-      <section className="produtos-resumo">
-        <div className="resumo-card">
-          <span className="resumo-label">Total de produtos</span>
-          <strong>{totalProdutos}</strong>
-        </div>
+      <main className="produtos-main">
 
-        <div className="resumo-card">
-          <span className="resumo-label">Unidades em estoque</span>
-          <strong>{totalUnidades}</strong>
-        </div>
-
-        <div className="resumo-card">
-          <span className="resumo-label">Valor total do estoque</span>
-          <strong>
-            {valorTotalEstoque.toLocaleString('pt-BR', {
-              style: 'currency',
-              currency: 'BRL',
-            })}
-          </strong>
-        </div>
-      </section>
-
-      <section className="produto-form-card">
-        <h2>{produtoEditando ? 'Editar produto' : 'Cadastrar produto'}</h2>
-
-        <form
-          className="produto-form"
-          onSubmit={produtoEditando ? salvarEdicao : cadastrarProduto}
-        >
-          <div className="form-group">
-            <label htmlFor="nome">Nome do produto</label>
-            <input
-              id="nome"
-              type="text"
-              placeholder="Digite o nome do produto"
-              value={nome}
-              onChange={(e) => setNome(e.target.value)}
-            />
+        {/* Resumo */}
+        <section className="secao-resumo">
+          <div className="card-resumo">
+            <span>Produtos Cadastrados</span>
+            <strong>{totalProdutos}</strong>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="categoria">Categoria</label>
-            <input
-              id="categoria"
-              type="text"
-              placeholder="Digite a categoria"
-              value={categoria}
-              onChange={(e) => setCategoria(e.target.value)}
-            />
+          <div className="card-resumo">
+            <span>Unidades em Estoque</span>
+            <strong>{totalEstoque}</strong>
           </div>
 
-          <div className="form-group">
-            <label htmlFor="preco">Preço</label>
-            <input
-              id="preco"
-              type="number"
-              min="0"
-              step="0.01"
-              placeholder="0,00"
-              value={preco}
-              onChange={(e) => setPreco(e.target.value)}
-            />
+          <div className="card-resumo">
+            <span>Valor Total em Estoque</span>
+            <strong>{formatarMoeda(valorEstoque)}</strong>
           </div>
+        </section>
 
-          <div className="form-group">
-            <label htmlFor="quantidade">Quantidade</label>
-            <input
-              id="quantidade"
-              type="number"
-              min="0"
-              step="1"
-              placeholder="0"
-              value={quantidade}
-              onChange={(e) => setQuantidade(e.target.value)}
-            />
-          </div>
+        {/* Cadastro */}
+        <section className="secao-cadastro">
+          <h2>
+            {produtoEditando !== null
+              ? 'Editar Produto'
+              : 'Novo Produto'}
+          </h2>
 
-          <div className="form-group form-group-full">
-            <label htmlFor="descricao">Descrição</label>
-            <textarea
-              id="descricao"
-              placeholder="Descreva o produto"
-              value={descricao}
-              onChange={(e) => setDescricao(e.target.value)}
-            />
-          </div>
+          <form className="form-produto" onSubmit={handleSubmit}>
 
-          <div className="form-actions">
-            <button type="submit" className="produto-button">
-              {produtoEditando ? 'Salvar alterações' : 'Cadastrar produto'}
-            </button>
+            <div className="form-grid">
 
-            {produtoEditando && (
-              <button
-                type="button"
-                className="produto-cancelar-button"
-                onClick={limparFormulario}
-              >
-                Cancelar edição
-              </button>
-            )}
-          </div>
-        </form>
-      </section>
-
-      <section className="produto-lista-card">
-        <div className="produto-lista-header">
-          <h2>Produtos cadastrados</h2>
-          <span>{produtosFiltrados.length} produtos</span>
-        </div>
-
-        <div className="produto-pesquisa">
-          <input
-            type="text"
-            placeholder="Pesquisar por nome ou categoria..."
-            value={pesquisa}
-            onChange={(e) => setPesquisa(e.target.value)}
-          />
-        </div>
-
-        {produtosFiltrados.length === 0 ? (
-          <p className="produto-lista-vazia">
-            {pesquisa
-              ? 'Nenhum produto encontrado.'
-              : 'Nenhum produto cadastrado ainda.'}
-          </p>
-        ) : (
-          <div className="produto-lista">
-            {produtosFiltrados.map((produto) => (
-              <div className="produto-item" key={produto.id}>
-                <div className="produto-item-info">
-                  <h3>{produto.nome}</h3>
-                  <p>{produto.categoria}</p>
-
-                  {produto.descricao && <p>{produto.descricao}</p>}
-                </div>
-
-                <div className="produto-item-dados">
-                  <span>
-                    R$ {produto.preco.toFixed(2).replace('.', ',')}
-                  </span>
-                  <span>Quantidade: {produto.quantidade}</span>
-                </div>
-
-                <button
-                  type="button"
-                  className="produto-editar-button"
-                  onClick={() => editarProduto(produto)}
-                >
-                  Editar
-                </button>
-
-                <button
-                  type="button"
-                  className="produto-excluir-button"
-                  onClick={() => excluirProduto(produto.id)}
-                >
-                  Excluir
-                </button>
+              <div className="campo-form">
+                <label htmlFor="nome">Nome do Produto *</label>
+                <input
+                  id="nome"
+                  type="text"
+                  placeholder="Ex: Arroz 5kg"
+                  value={nome}
+                  onChange={(e) => setNome(e.target.value)}
+                  required
+                />
               </div>
-            ))}
+
+              <div className="campo-form">
+                <label htmlFor="categoria">Categoria *</label>
+                <input
+                  id="categoria"
+                  type="text"
+                  placeholder="Ex: Alimentos"
+                  value={categoria}
+                  onChange={(e) => setCategoria(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="campo-form">
+                <label htmlFor="preco">Preço Unitário (R$) *</label>
+                <input
+                  id="preco"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  placeholder="0.00"
+                  value={preco}
+                  onChange={(e) => setPreco(e.target.value)}
+                  required
+                />
+              </div>
+
+              <div className="campo-form">
+                <label htmlFor="quantidade">Quantidade em Estoque *</label>
+                <input
+                  id="quantidade"
+                  type="number"
+                  min="0"
+                  value={quantidade}
+                  onChange={(e) => setQuantidade(e.target.value)}
+                  required
+                />
+              </div>
+
+            </div>
+
+            <div className="campo-form">
+              <label htmlFor="descricao">Descrição</label>
+              <input
+                id="descricao"
+                type="text"
+                placeholder="Informações adicionais sobre o produto"
+                value={descricao}
+                onChange={(e) => setDescricao(e.target.value)}
+              />
+            </div>
+
+            <div className="form-acoes">
+              {produtoEditando !== null && (
+                <button
+                  type="button"
+                  className="btn-cancelar"
+                  onClick={limparFormulario}
+                >
+                  Cancelar
+                </button>
+              )}
+
+              <button type="submit" className="btn-primario">
+                {produtoEditando !== null
+                  ? 'Salvar Alterações'
+                  : '+ Cadastrar Produto'}
+              </button>
+            </div>
+
+          </form>
+        </section>
+
+        {/* Lista */}
+        <section className="secao-lista">
+
+          <h2>Produtos Cadastrados</h2>
+
+          <div className="barra-pesquisa">
+            <input
+              type="text"
+              placeholder="Pesquisar por nome ou categoria..."
+              value={pesquisa}
+              onChange={(e) => setPesquisa(e.target.value)}
+            />
           </div>
-        )}
-      </section>
-    </main>
+
+          <div className="lista-produtos">
+
+            {produtosFiltrados.length === 0 ? (
+
+              <p className="lista-vazia">
+                {produtos.length === 0
+                  ? 'Nenhum produto cadastrado ainda. Utilize o formulário acima para adicionar o primeiro produto.'
+                  : 'Nenhum produto encontrado para essa pesquisa.'}
+              </p>
+
+            ) : (
+
+              produtosFiltrados.map((produto) => (
+
+                <div key={produto.id} className="item-produto">
+
+                  <div className="item-info">
+                    <strong>{produto.nome}</strong>
+
+                    <span>Categoria: {produto.categoria}</span>
+
+                    <span>
+                      Preço: {formatarMoeda(produto.preco)}
+                      {' '}•{' '}
+                      Quantidade: {produto.quantidade}
+                    </span>
+
+                    <span>
+                      Valor em estoque: {formatarMoeda(
+                        produto.preco * produto.quantidade
+                      )}
+                    </span>
+
+                    {produto.descricao && (
+                      <span>Descrição: {produto.descricao}</span>
+                    )}
+                  </div>
+
+                  <div className="item-acoes">
+
+                    <span className={`badge-estoque ${
+                      produto.quantidade === 0
+                        ? 'estoque-esgotado'
+                        : produto.quantidade <= 5
+                          ? 'estoque-baixo'
+                          : 'estoque-disponivel'
+                    }`}>
+                      {produto.quantidade === 0
+                        ? 'Sem estoque'
+                        : produto.quantidade <= 5
+                          ? 'Estoque baixo'
+                          : 'Disponível'}
+                    </span>
+
+                    <button
+                      type="button"
+                      className="btn-secundario"
+                      onClick={() => editarProduto(produto)}
+                    >
+                      Editar
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn-excluir"
+                      onClick={() => excluirProduto(produto.id)}
+                    >
+                      Excluir
+                    </button>
+
+                  </div>
+
+                </div>
+
+              ))
+
+            )}
+
+          </div>
+        </section>
+
+      </main>
+
+      <footer className="produtos-footer">
+        <p>Sistema de Estoque • Projeto de Programação Web</p>
+      </footer>
+
+    </div>
   );
 }
