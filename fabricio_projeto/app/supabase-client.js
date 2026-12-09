@@ -1,7 +1,7 @@
 import {createClient} from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseKey = import.meta.env.VITE_SUPABASE_KEY;
+const supabaseUrl=https//bwjizkowvreqmnrgoliq.supabase.co;
+const supabaseKey=sb_publishable_fGyxKdfySnE9BecAgn9kUA_h0jzbBPZ;
 
 const supabase = createClient(supabaseUrl, supabaseKey)
 
