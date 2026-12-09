@@ -72,6 +72,23 @@ export default function Produtos() {
     limparFormulario();
   }
 
+
+  function excluirProduto(id) {
+    const confirmar = window.confirm(
+      'Tem certeza que deseja excluir este produto?'
+    );
+
+    if (!confirmar) return;
+
+    setProdutos((produtosAtuais) =>
+      produtosAtuais.filter((produto) => produto.id !== id)
+    );
+
+    if (produtoEditando === id) {
+      limparFormulario();
+    }
+  }
+
   function limparFormulario() {
     setNome('');
     setCategoria('');
@@ -222,6 +239,15 @@ export default function Produtos() {
                 >
                   Editar
                 </button>
+
+                <button
+                  type="button"
+                  className="produto-excluir-button"
+                  onClick={() => excluirProduto(produto.id)}
+                >
+                  Excluir
+                </button>
+
               </div>
             ))}
           </div>
