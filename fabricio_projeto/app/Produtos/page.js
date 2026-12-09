@@ -11,6 +11,34 @@ export default function Produtos() {
   const [quantidade, setQuantidade] = useState('');
   const [descricao, setDescricao] = useState('');
 
+  const [produtos, setProdutos] = useState([]);
+
+  function cadastrarProduto(e) {
+    e.preventDefault();
+
+    if (!nome.trim() || !categoria.trim() || !preco || !quantidade) {
+      alert('Preencha todos os campos obrigatórios.');
+      return;
+    }
+
+    const novoProduto = {
+      id: Date.now(),
+      nome,
+      categoria,
+      preco: Number(preco),
+      quantidade: Number(quantidade),
+      descricao,
+    };
+
+    setProdutos((produtosAtuais) => [...produtosAtuais, novoProduto]);
+
+    setNome('');
+    setCategoria('');
+    setPreco('');
+    setQuantidade('');
+    setDescricao('');
+  }
+
   return (
     <main className="produtos-container">
       <header className="produtos-header">
@@ -21,7 +49,7 @@ export default function Produtos() {
       <section className="produto-form-card">
         <h2>Cadastrar produto</h2>
 
-        <form className="produto-form">
+        <form className="produto-form" onSubmit={cadastrarProduto}>
           <div className="form-group">
             <label htmlFor="nome">Nome do produto</label>
             <input
@@ -49,6 +77,8 @@ export default function Produtos() {
             <input
               id="preco"
               type="number"
+              min="0"
+              step="0.01"
               placeholder="0,00"
               value={preco}
               onChange={(e) => setPreco(e.target.value)}
@@ -60,6 +90,8 @@ export default function Produtos() {
             <input
               id="quantidade"
               type="number"
+              min="0"
+              step="1"
               placeholder="0"
               value={quantidade}
               onChange={(e) => setQuantidade(e.target.value)}
@@ -76,7 +108,7 @@ export default function Produtos() {
             />
           </div>
 
-          <button type="button" className="produto-button">
+          <button type="submit" className="produto-button">
             Cadastrar produto
           </button>
         </form>
