@@ -13,6 +13,7 @@ export default function Produtos() {
 
   const [produtos, setProdutos] = useState([]);
   const [pesquisa, setPesquisa] = useState('');
+  const [produtoEditando, setProdutoEditando] = useState(null);
 
   function cadastrarProduto(e) {
     e.preventDefault();
@@ -33,11 +34,51 @@ export default function Produtos() {
 
     setProdutos((produtosAtuais) => [...produtosAtuais, novoProduto]);
 
+    limparFormulario();
+  }
+
+  function editarProduto(produto) {
+    setProdutoEditando(produto.id);
+    setNome(produto.nome);
+    setCategoria(produto.categoria);
+    setPreco(String(produto.preco));
+    setQuantidade(String(produto.quantidade));
+    setDescricao(produto.descricao);
+  }
+
+  function salvarEdicao(e) {
+    e.preventDefault();
+
+    if (!nome.trim() || !categoria.trim() || !preco || !quantidade) {
+      alert('Preencha todos os campos obrigatórios.');
+      return;
+    }
+
+    setProdutos((produtosAtuais) =>
+      produtosAtuais.map((produto) =>
+        produto.id === produtoEditando
+          ? {
+              ...produto,
+              nome,
+              categoria,
+              preco: Number(preco),
+              quantidade: Number(quantidade),
+              descricao,
+            }
+          : produto
+      )
+    );
+
+    limparFormulario();
+  }
+
+  function limparFormulario() {
     setNome('');
     setCategoria('');
     setPreco('');
     setQuantidade('');
     setDescricao('');
+    setProdutoEditando(null);
   }
 
   const produtosFiltrados = produtos.filter((produto) =>
@@ -53,9 +94,12 @@ export default function Produtos() {
       </header>
 
       <section className="produto-form-card">
-        <h2>Cadastrar produto</h2>
+        <h2>{produtoEditando ? 'Editar produto' : 'Cadastrar produto'}</h2>
 
-        <form className="produto-form" onSubmit={cadastrarProduto}>
+        <form
+          className="produto-form"
+          onSubmit={produtoEditando ? salvarEdicao : cadastrarProduto}
+        >
           <div className="form-group">
             <label htmlFor="nome">Nome do produto</label>
             <input
@@ -114,9 +158,21 @@ export default function Produtos() {
             />
           </div>
 
-          <button type="submit" className="produto-button">
-            Cadastrar produto
-          </button>
+          <div className="form-actions">
+            <button type="submit" className="produto-button">
+              {produtoEditando ? 'Salvar alterações' : 'Cadastrar produto'}
+            </button>
+
+            {produtoEditando && (
+              <button
+                type="button"
+                className="produto-cancelar-button"
+                onClick={limparFormulario}
+              >
+                Cancelar edição
+              </button>
+            )}
+          </div>
         </form>
       </section>
 
@@ -149,9 +205,7 @@ export default function Produtos() {
                   <h3>{produto.nome}</h3>
                   <p>{produto.categoria}</p>
 
-                  {produto.descricao && (
-                    <p>{produto.descricao}</p>
-                  )}
+                  {produto.descricao && <p>{produto.descricao}</p>}
                 </div>
 
                 <div className="produto-item-dados">
@@ -160,6 +214,14 @@ export default function Produtos() {
                   </span>
                   <span>Quantidade: {produto.quantidade}</span>
                 </div>
+
+                <button
+                  type="button"
+                  className="produto-editar-button"
+                  onClick={() => editarProduto(produto)}
+                >
+                  Editar
+                </button>
               </div>
             ))}
           </div>
