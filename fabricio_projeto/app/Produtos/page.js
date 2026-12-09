@@ -113,6 +113,42 @@ export default function Produtos() {
           </button>
         </form>
       </section>
+
+      <section className="produto-lista-card">
+        <div className="produto-lista-header">
+          <h2>Produtos cadastrados</h2>
+          <span>{produtos.length} produtos</span>
+        </div>
+
+        {produtos.length === 0 ? (
+          <p className="produto-lista-vazia">
+            Nenhum produto cadastrado ainda.
+          </p>
+        ) : (
+          <div className="produto-lista">
+            {produtos.map((produto) => (
+              <div className="produto-item" key={produto.id}>
+                <div className="produto-item-info">
+                  <h3>{produto.nome}</h3>
+                  <p>{produto.categoria}</p>
+
+                  {produto.descricao && (
+                    <p>{produto.descricao}</p>
+                  )}
+                </div>
+
+                <div className="produto-item-dados">
+                  <span>
+                    R$ {produto.preco.toFixed(2).replace('.', ',')}
+                  </span>
+
+                  <span>Quantidade: {produto.quantidade}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }
