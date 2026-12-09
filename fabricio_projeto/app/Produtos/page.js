@@ -72,7 +72,6 @@ export default function Produtos() {
     limparFormulario();
   }
 
-
   function excluirProduto(id) {
     const confirmar = window.confirm(
       'Tem certeza que deseja excluir este produto?'
@@ -98,9 +97,22 @@ export default function Produtos() {
     setProdutoEditando(null);
   }
 
-  const produtosFiltrados = produtos.filter((produto) =>
-    produto.nome.toLowerCase().includes(pesquisa.toLowerCase()) ||
-    produto.categoria.toLowerCase().includes(pesquisa.toLowerCase())
+  const produtosFiltrados = produtos.filter(
+    (produto) =>
+      produto.nome.toLowerCase().includes(pesquisa.toLowerCase()) ||
+      produto.categoria.toLowerCase().includes(pesquisa.toLowerCase())
+  );
+
+  const totalProdutos = produtos.length;
+
+  const totalUnidades = produtos.reduce(
+    (total, produto) => total + produto.quantidade,
+    0
+  );
+
+  const valorTotalEstoque = produtos.reduce(
+    (total, produto) => total + produto.preco * produto.quantidade,
+    0
   );
 
   return (
@@ -109,6 +121,28 @@ export default function Produtos() {
         <h1>Produtos</h1>
         <p>Gerencie os produtos do seu estoque.</p>
       </header>
+
+      <section className="produtos-resumo">
+        <div className="resumo-card">
+          <span className="resumo-label">Total de produtos</span>
+          <strong>{totalProdutos}</strong>
+        </div>
+
+        <div className="resumo-card">
+          <span className="resumo-label">Unidades em estoque</span>
+          <strong>{totalUnidades}</strong>
+        </div>
+
+        <div className="resumo-card">
+          <span className="resumo-label">Valor total do estoque</span>
+          <strong>
+            {valorTotalEstoque.toLocaleString('pt-BR', {
+              style: 'currency',
+              currency: 'BRL',
+            })}
+          </strong>
+        </div>
+      </section>
 
       <section className="produto-form-card">
         <h2>{produtoEditando ? 'Editar produto' : 'Cadastrar produto'}</h2>
@@ -247,7 +281,6 @@ export default function Produtos() {
                 >
                   Excluir
                 </button>
-
               </div>
             ))}
           </div>

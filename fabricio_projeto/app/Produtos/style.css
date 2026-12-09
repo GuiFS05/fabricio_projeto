@@ -213,3 +213,29 @@
 .produto-excluir-button:hover {
   background-color: #b91c1c;
 }
+.produtos-resumo {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.resumo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.resumo-label {
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.resumo-card strong {
+  color: #1f2937;
+  font-size: 24px;
+}
