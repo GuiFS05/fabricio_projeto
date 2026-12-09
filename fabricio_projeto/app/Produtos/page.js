@@ -12,6 +12,7 @@ export default function Produtos() {
   const [descricao, setDescricao] = useState('');
 
   const [produtos, setProdutos] = useState([]);
+  const [pesquisa, setPesquisa] = useState('');
 
   function cadastrarProduto(e) {
     e.preventDefault();
@@ -38,6 +39,11 @@ export default function Produtos() {
     setQuantidade('');
     setDescricao('');
   }
+
+  const produtosFiltrados = produtos.filter((produto) =>
+    produto.nome.toLowerCase().includes(pesquisa.toLowerCase()) ||
+    produto.categoria.toLowerCase().includes(pesquisa.toLowerCase())
+  );
 
   return (
     <main className="produtos-container">
@@ -117,16 +123,27 @@ export default function Produtos() {
       <section className="produto-lista-card">
         <div className="produto-lista-header">
           <h2>Produtos cadastrados</h2>
-          <span>{produtos.length} produtos</span>
+          <span>{produtosFiltrados.length} produtos</span>
         </div>
 
-        {produtos.length === 0 ? (
+        <div className="produto-pesquisa">
+          <input
+            type="text"
+            placeholder="Pesquisar por nome ou categoria..."
+            value={pesquisa}
+            onChange={(e) => setPesquisa(e.target.value)}
+          />
+        </div>
+
+        {produtosFiltrados.length === 0 ? (
           <p className="produto-lista-vazia">
-            Nenhum produto cadastrado ainda.
+            {pesquisa
+              ? 'Nenhum produto encontrado.'
+              : 'Nenhum produto cadastrado ainda.'}
           </p>
         ) : (
           <div className="produto-lista">
-            {produtos.map((produto) => (
+            {produtosFiltrados.map((produto) => (
               <div className="produto-item" key={produto.id}>
                 <div className="produto-item-info">
                   <h3>{produto.nome}</h3>
@@ -141,7 +158,6 @@ export default function Produtos() {
                   <span>
                     R$ {produto.preco.toFixed(2).replace('.', ',')}
                   </span>
-
                   <span>Quantidade: {produto.quantidade}</span>
                 </div>
               </div>
