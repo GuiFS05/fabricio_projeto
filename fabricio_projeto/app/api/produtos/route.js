@@ -15,6 +15,29 @@ export async function GET() {
   }
 }
 
-export async function POST() {
-  const body = await.request.json()
+export async function POST(request: Request) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return Response.json({ erro: "JSON inválido" }, { status: 400 });
+  }
+
+  const { nome, telefone } = body ?? {};
+  if (typeof nome !== "string" || nome.trim() === "") {
+    return Response.json({ erro: "Nome é obrigatório" }, { status: 400 });
+  }
+
+  const { data, error } = await supabase // o mesmo client do seu GET
+    .from("fornecedor")
+    .insert({ nome: nome.trim(), telefone })
+    .select()
+    .single();
+
+  if (error) {
+    console.error(error); 
+    return Response.json({ erro: "Erro ao salvar" }, { status: 500 });
+  }
+
+  return Response.json(data, { status: 201 });
 }

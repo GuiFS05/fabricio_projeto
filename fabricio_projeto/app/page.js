@@ -17,13 +17,6 @@ export default function Home() {
       acao: "Ver pedidos",
       destaque: "Operação",
     },
-    {
-      titulo: "Gerenciamento",
-      descricao: "Controle configurações gerais, relatórios e administração completa do sistema.",
-      href: "/Gerenciamento",
-      acao: "Abrir painel",
-      destaque: "Admin",
-    },
   ];
 
   return (

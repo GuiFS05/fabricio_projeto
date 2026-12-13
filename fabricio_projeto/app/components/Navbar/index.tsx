@@ -11,7 +11,6 @@ export default function NavBar() {
     { url: "/", label: "Início" },
     { url: "/Produtos", label: "Produtos" },
     { url: "/Pedidos", label: "Pedidos" },
-    { url: "/Gerenciamento", label: "Gerenciamento" },
   ];
 
   return (
