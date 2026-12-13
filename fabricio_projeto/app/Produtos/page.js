@@ -1,12 +1,23 @@
-
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { chamarApi } from '@/lib/chamarApi';
 import './style.css';
 
-export default function ProdutosPage() {
-  const [produtos, setProdutos] = useState([]);
+function daApi(p) {
+  return {
+    id: p.id_produto,
+    nome: p.nome_prod ?? '',
+    categoria: p.tipo_prod ?? '',
+    preco: Number(p.preco ?? 0),
+    quantidade: p.quant_prod ?? 0,
+    descricao: p.descricao ?? '',
+    };
+  }
 
+export default function ProdutosPage() {
+
+  const [produtos, setProdutos] = useState([]);
   const [nome, setNome] = useState('');
   const [categoria, setCategoria] = useState('');
   const [preco, setPreco] = useState('');
@@ -33,6 +44,13 @@ export default function ProdutosPage() {
       .includes(pesquisa.toLowerCase())
   );
 
+  useEffect(() => {
+  fetch('/api/produtos')
+    .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+    .then((lista) => setProdutos(lista.map(daApi)))
+    .catch(() => alert('Erro ao carregar os produtos.'));
+  }, []);
+
   function limparFormulario() {
     setNome('');
     setCategoria('');
@@ -42,7 +60,7 @@ export default function ProdutosPage() {
     setProdutoEditando(null);
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!nome.trim() || !categoria.trim() || Number(preco) <= 0 || Number(quantidade) < 0) {
@@ -66,15 +84,20 @@ export default function ProdutosPage() {
             : produto
         )
       );
-    } else {
-      const novoProduto = {
-        id: Date.now(),
-        ...dadosProduto,
-      };
-
-      setProdutos((atuais) => [novoProduto, ...atuais]);
-    }
-
+    } 
+  else {
+  const res = await fetch('/api/produtos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(dadosProduto),
+  });
+  const resposta = await res.json();
+  if (!res.ok) {
+    alert(resposta.erro); 
+    return;
+  }
+    setProdutos((atuais) => [daApi(resposta), ...atuais]);
+  }
     limparFormulario();
   }
 
