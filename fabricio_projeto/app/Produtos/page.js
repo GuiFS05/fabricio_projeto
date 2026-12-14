@@ -124,12 +124,25 @@ async function handleSubmit(e) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function excluirProduto(id) {
-    const confirmar = window.confirm(
-      'Tem certeza que deseja excluir este produto?'
-    );
+  
+async function excluirProduto(id) {
+  const confirmar = window.confirm(
+    'Tem certeza que deseja excluir este produto?'
+  );
 
-    if (!confirmar) return;
+  if (!confirmar) return;
+
+  try {
+    const res = await fetch(`/api/produtos/${id}`, {
+      method: 'DELETE',
+    });
+
+    const resposta = await res.json().catch(() => null);
+
+    if (!res.ok) {
+      alert(resposta?.erro || 'Erro ao excluir o produto.');
+      return;
+    }
 
     setProdutos((atuais) =>
       atuais.filter((produto) => produto.id !== id)
@@ -138,7 +151,13 @@ async function handleSubmit(e) {
     if (produtoEditando === id) {
       limparFormulario();
     }
+
+    alert('Produto excluído com sucesso!');
+  } catch (error) {
+    console.error(error);
+    alert('Não foi possível conectar ao servidor.');
   }
+}
 
   function formatarMoeda(valor) {
     return valor.toLocaleString('pt-BR', {
