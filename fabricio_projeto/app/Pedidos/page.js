@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState,useEffect } from 'react';
 import './style.css';
 
 export default function PedidosPage() {
@@ -20,11 +20,25 @@ export default function PedidosPage() {
   const totalPendentes = pedidos.filter((p) => p.status === 'Pendente').length;
   const totalEntregues = pedidos.filter((p) => p.status === 'Entregue').length;
 
+  const [produtos, setProdutos] = useState([]);
+
+useEffect(() => {
+  fetch('/api/pedidos')
+    .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+    .then(setPedidos)
+    .catch(() => alert('Erro ao carregar os pedidos.'));
+
+  fetch('/api/produtos')
+    .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+    .then(setProdutos)
+    .catch(() => alert('Erro ao carregar os produtos.'));
+}, []);
+
   function adicionarPedido(novoPedido) {
     setPedidos((pedidosAtuais) => [novoPedido, ...pedidosAtuais]);
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
 
     if (!fornecedor.trim() || !produto.trim() || qtdNumerica <= 0 || valorNumerico <= 0) {
@@ -32,18 +46,26 @@ export default function PedidosPage() {
       return;
     }
 
-    const novoPedido = {
-      id: Date.now(),
-      fornecedor: fornecedor.trim(),
-      produto: produto.trim(),
-      quantidade: qtdNumerica,
-      valorUnitario: valorNumerico,
-      previsao: previsao || 'A combinar',
-      status: 'Pendente',
-      observacao: observacao.trim(),
-    };
+   const res = await fetch('/api/pedidos', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+        fornecedor: fornecedor.trim(),
+        id_produto: Number(produto),
+        quantidade: qtdNumerica,
+        valorUnitario: valorNumerico,
+        previsao: previsao || null,
+        observacao: observacao.trim(),
+      }),
+    });
+    const resposta = await res.json();
 
-    adicionarPedido(novoPedido);
+    if (!res.ok) {
+      alert(resposta.erro);
+      return;
+    }
+
+    adicionarPedido(resposta);
 
     setFornecedor('');
     setProduto('');
@@ -113,13 +135,16 @@ export default function PedidosPage() {
 
               <div className="campo-form">
                 <label htmlFor="produto">Produto *</label>
-                <input
-                  id="produto"
-                  type="text"
-                  placeholder="Ex: Açúcar Cristal 1kg"
-                  value={produto}
-                  onChange={(e) => setProduto(e.target.value)}
-                />
+                <select id="produto"
+                value={produto}
+                onChange={(e) => setProduto(e.target.value)}>
+                <option value="">Selecione um produto</option>
+                {produtos.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.nome}
+                    </option>
+                ))}
+              </select>
               </div>
 
               <div className="campo-form">
@@ -233,7 +258,7 @@ export default function PedidosPage() {
       </main>
 
       <footer className="pedidos-footer">
-        <p>Sistema de Estoque • Projeto de Programação Orientada a Objetos</p>
+        <p>Sistema de Estoque • Projeto Web</p>
       </footer>
     </div>
   );

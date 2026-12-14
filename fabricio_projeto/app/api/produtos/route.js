@@ -2,7 +2,6 @@ import { supabase } from '@/lib/supabase';
 import { erro, falhaBanco } from '@/lib/respostas';
 import { lerProduto, paraFront } from '@/lib/produtos';
 
-
 export async function GET() {
   const { data, error } = await supabase.from('produto').select('*').order('id_produto', { ascending: false });
   if (error) return falhaBanco(error);
@@ -32,7 +31,6 @@ export async function POST(request) {
     return Response.json({ erro: 'Quantidade inválida' }, { status: 400 });
   }
 
-  // Aqui os nomes do front viram os nomes das colunas do banco
   const { data, error } = await supabase
     .from('produto')
     .insert({
@@ -50,5 +48,5 @@ export async function POST(request) {
     return Response.json({ erro: 'Erro ao salvar o produto' }, { status: 500 });
   }
 
-  return Response.json(data, { status: 201 });
+  return Response.json(paraFront(data), { status: 201 });
 }

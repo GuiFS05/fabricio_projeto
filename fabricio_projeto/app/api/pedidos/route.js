@@ -1,12 +1,10 @@
 import { supabase } from '@/lib/supabase';
 import { erro, falhaBanco } from '@/lib/respostas';
 
-export const dynamic = 'force-dynamic';
-
 const CAMPOS = `id_pedido, status, previsao, observacao,
   pedido_prod(quant_prod, valor_unitario, produto(nome_prod), fornecedores(for_nome))`;
 
-function paraFront(p: any) {
+function paraFront(p) {
   const item = p.pedido_prod[0];
   return {
     id: p.id_pedido,
@@ -27,7 +25,7 @@ export async function GET() {
   return Response.json(data.map(paraFront));
 }
 
-export async function POST(request: Request) {
+export async function POST(request) {
   const body = await request.json().catch(() => null);
   const { fornecedorId, produtoId, quantidade, valorUnitario,
     previsao = '', observacao = '' } = body ?? {};

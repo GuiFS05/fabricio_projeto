@@ -295,7 +295,7 @@ export default function ProdutosPage() {
 
               produtosFiltrados.map((produto) => (
 
-                <div key={produto.id} className="item-produto">
+                <div key={produtos} className="item-produto">
 
                   <div className="item-info">
                     <strong>{produto.nome}</strong>
