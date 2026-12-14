@@ -1,34 +1,97 @@
-export const CAMPOS = `id_pedido, status, previsao, observacao,
-  pedido_prod(quant_prod, valor_unitario, produto(nome_prod), fornecedores(for_nome))`;
+export const CAMPOS = `
+  id_pedido,
+  status,
+  previsao,
+  observacao,
+  pedido_prod (
+    id_produto,
+    id_fornecedor,
+    quant_prod,
+    valor_unitario,
+    produto (
+      nome_prod
+    )
+  )
+`;
 
-export function paraFront(p: any) {
-  const item = p.pedido_prod?.[0];
-  return {
-    id: p.id_pedido,
-    produto: item?.produto?.nome_prod ?? '-',
-    fornecedor: item?.fornecedores?.for_nome ?? '-',
-    quantidade: item?.quant_prod ?? 0,
-    valorUnitario: Number(item?.valor_unitario ?? 0),
-    previsao: p.previsao ?? 'A combinar',
-    status: p.status,
-    observacao: p.observacao ?? '',
+export interface PedidoFront {
+  id: number;
+  produto: string;
+  fornecedor: string;
+  quantidade: number;
+  valorUnitario: number;
+  previsao: string | null;
+  status: string;
+  observacao: string;
+}
+
+export interface DadosPedidoBanco {
+  pedido: {
+    status: string;
+    previsao: string | null;
+    observacao: string | null;
+  };
+  item: {
+    id_produto: number;
+    id_fornecedor: number | null;
+    quant_prod: number;
+    valor_unitario: number;
   };
 }
 
-const idOk = (n: unknown) => Number.isInteger(n) && (n as number) > 0;
+export function paraFront(registro: any): PedidoFront {
+  const item = Array.isArray(registro?.pedido_prod)
+    ? registro.pedido_prod[0]
+    : registro?.pedido_prod;
 
-export async function lerPedido(request: Request) {
-  const body = await request.json().catch(() => null);
-  const { produtoId, fornecedorId, quantidade, valorUnitario,
-    previsao, observacao = '' } = body ?? {};
-
-  if (!idOk(produtoId) || !idOk(fornecedorId) ||
-      !Number.isInteger(quantidade) || quantidade < 1 ||
-      !Number.isFinite(valorUnitario) || valorUnitario <= 0 ||
-      typeof observacao !== 'string' || observacao.length > 255) return null;
+  const produtoObj = Array.isArray(item?.produto)
+    ? item?.produto[0]
+    : item?.produto;
 
   return {
-    pedido: { previsao: previsao || null, observacao: observacao.trim() },
+    id: registro.id_pedido,
+    produto: produtoObj?.nome_prod ?? `Produto #${item?.id_produto ?? ''}`,
+    fornecedor: item?.id_fornecedor ? `Fornecedor #${item.id_fornecedor}` : 'Sem fornecedor',
+    quantidade: Number(item?.quant_prod ?? 0),
+    valorUnitario: Number(item?.valor_unitario ?? 0),
+    previsao: registro.previsao ?? null,
+    status: registro.status ?? 'Pendente',
+    observacao: registro.observacao ?? '',
+  };
+}
+
+export async function lerPedido(request: Request): Promise<DadosPedidoBanco | null> {
+  let body: any;
+  try {
+    body = await request.json();
+  } catch {
+    return null;
+  }
+
+  const produtoId = Number(body?.produtoId ?? body?.id_produto);
+  const quantidade = Number(body?.quantidade);
+  const valorUnitario = Number(body?.valorUnitario);
+
+  if (!Number.isInteger(produtoId) || produtoId <= 0) return null;
+  if (!Number.isFinite(quantidade) || quantidade < 1) return null;
+  if (!Number.isFinite(valorUnitario) || valorUnitario <= 0) return null;
+
+  const fornecedorBruto = body?.fornecedorId;
+  const fornecedorId =
+    fornecedorBruto === null || fornecedorBruto === undefined || fornecedorBruto === ''
+      ? null
+      : Number(fornecedorBruto);
+
+  if (fornecedorId !== null && (!Number.isInteger(fornecedorId) || fornecedorId <= 0)) {
+    return null;
+  }
+
+  return {
+    pedido: {
+      status: typeof body?.status === 'string' && body.status.trim() ? body.status.trim() : 'Pendente',
+      previsao: body?.previsao ? String(body.previsao) : null,
+      observacao: typeof body?.observacao === 'string' ? body.observacao.trim() : '',
+    },
     item: {
       id_produto: produtoId,
       id_fornecedor: fornecedorId,

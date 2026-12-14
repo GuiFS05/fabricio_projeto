@@ -3,10 +3,12 @@
 import { useState, useEffect } from 'react';
 import './style.css';
 
+const FORNECEDOR_PADRAO_ID = 1;
+
 export default function PedidosPage() {
   const [pedidos, setPedidos] = useState([]);
+  const [produtos, setProdutos] = useState([]);
 
-  const [fornecedor, setFornecedor] = useState('');
   const [produto, setProduto] = useState('');
   const [quantidade, setQuantidade] = useState(1);
   const [valorUnitario, setValorUnitario] = useState('');
@@ -20,19 +22,17 @@ export default function PedidosPage() {
   const totalPendentes = pedidos.filter((p) => p.status === 'Pendente').length;
   const totalEntregues = pedidos.filter((p) => p.status === 'Entregue').length;
 
-  const [produtos, setProdutos] = useState([]);
+  useEffect(() => {
+    fetch('/api/pedidos')
+      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+      .then((lista) => setPedidos(lista))
+      .catch(() => alert('Erro ao carregar os pedidos.'));
 
-useEffect(() => {
-  fetch('/api/pedidos')
-    .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-    .then((lista) => setPedidos(lista))
-    .catch(() => alert('Erro ao carregar os pedidos.'));
-
-  fetch('/api/produtos')
-    .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-    .then((lista) => setProdutos(lista))
-    .catch(() => alert('Erro ao carregar os produtos.'));
-}, []);
+    fetch('/api/produtos')
+      .then((res) => (res.ok ? res.json() : Promise.reject(res)))
+      .then((lista) => setProdutos(lista))
+      .catch(() => alert('Erro ao carregar os produtos.'));
+  }, []);
 
   function adicionarPedido(novoPedido) {
     setPedidos((pedidosAtuais) => [novoPedido, ...pedidosAtuais]);
@@ -41,33 +41,33 @@ useEffect(() => {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    if (!fornecedor.trim() || !produto.trim() || qtdNumerica <= 0 || valorNumerico <= 0) {
-      alert('Preencha fornecedor, produto, quantidade e valor unitário válidos.');
+    if (!produto || qtdNumerica <= 0 || valorNumerico <= 0) {
+      alert('Selecione um produto e informe quantidade e valor unitário válidos.');
       return;
     }
 
-   const res = await fetch('/api/pedidos', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-        fornecedor: fornecedor.trim(),
-        id_produto: Number(produto),
+    const res = await fetch('/api/pedidos', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        fornecedorId: FORNECEDOR_PADRAO_ID,
+        produtoId: Number(produto),
         quantidade: qtdNumerica,
         valorUnitario: valorNumerico,
         previsao: previsao || null,
         observacao: observacao.trim(),
       }),
     });
-    const resposta = await res.json();
+
+    const resposta = await res.json().catch(() => ({}));
 
     if (!res.ok) {
-      alert(resposta.erro);
+      alert(resposta.erro || 'Erro ao registrar pedido.');
       return;
     }
 
     adicionarPedido(resposta);
 
-    setFornecedor('');
     setProduto('');
     setQuantidade(1);
     setValorUnitario('');
@@ -104,7 +104,6 @@ useEffect(() => {
       </header>
 
       <main className="pedidos-main">
-        {/* Seção 1: Resumo */}
         <section className="secao-resumo">
           <div className="card-resumo">
             <span>Pendentes</span>
@@ -116,35 +115,25 @@ useEffect(() => {
           </div>
         </section>
 
-        {/* Seção 2: Cadastro de Novo Pedido */}
         <section className="secao-cadastro">
           <h2>Novo Pedido</h2>
 
           <form className="form-pedido" onSubmit={handleSubmit}>
             <div className="form-grid">
               <div className="campo-form">
-                <label htmlFor="fornecedor">Fornecedor *</label>
-                <input
-                  id="fornecedor"
-                  type="text"
-                  placeholder="Ex: Atacadão Alimentos"
-                  value={fornecedor}
-                  onChange={(e) => setFornecedor(e.target.value)}
-                />
-              </div>
-
-              <div className="campo-form">
                 <label htmlFor="produto">Produto *</label>
-                <select id="produto"
-                value={produto}
-                onChange={(e) => setProduto(e.target.value)}>
-                <option value="">Selecione um produto</option>
-                {produtos.map((p) => (
+                <select
+                  id="produto"
+                  value={produto}
+                  onChange={(e) => setProduto(e.target.value)}
+                >
+                  <option value="">Selecione um produto</option>
+                  {produtos.map((p) => (
                     <option key={p.id} value={p.id}>
                       {p.nome}
                     </option>
-                ))}
-              </select>
+                  ))}
+                </select>
               </div>
 
               <div className="campo-form">
@@ -208,7 +197,6 @@ useEffect(() => {
           </form>
         </section>
 
-        {/* Seção 3: Lista de Pedidos */}
         <section className="secao-lista">
           <h2>Pedidos Realizados</h2>
 
@@ -224,7 +212,7 @@ useEffect(() => {
                   <div key={pedido.id} className="item-pedido">
                     <div className="item-info">
                       <strong>{pedido.produto}</strong>
-                      <span>Fornecedor: {pedido.fornecedor}</span>
+                      <span>Fornecedor: {pedido.fornecedor || 'Padrão'}</span>
                       <span>
                         Qtd: {pedido.quantidade} • Unitário: R$ {pedido.valorUnitario.toFixed(2).replace('.', ',')} • Total: R$ {subtotal.toFixed(2).replace('.', ',')}
                       </span>
@@ -258,7 +246,7 @@ useEffect(() => {
       </main>
 
       <footer className="pedidos-footer">
-        <p>Sistema de Estoque • Projeto Web</p>
+        <p>Sistema de Estoque • Projeto de Programação Web</p>
       </footer>
     </div>
   );

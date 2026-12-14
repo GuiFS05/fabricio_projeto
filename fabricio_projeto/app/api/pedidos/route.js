@@ -28,7 +28,7 @@ export async function POST(request) {
     .from('pedido_prod')
     .insert({ id_pedido: pedido.id_pedido, ...dados.item });
 
-    if (erroItem) {
+  if (erroItem) {
     const { error: erroDesfazer } = await supabase
       .from('pedido')
       .delete()

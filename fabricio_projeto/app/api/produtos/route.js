@@ -1,6 +1,6 @@
 import { supabase } from '@/lib/supabase';
-import { erro, falhaBanco } from '@/lib/respostas';
-import { lerProduto, paraFront } from '@/lib/produtos';
+import { falhaBanco } from '@/lib/respostas';
+import { paraFront } from '@/lib/produtos';
 
 export async function GET() {
   const { data, error } = await supabase.from('produto').select('*').order('id_produto', { ascending: false });
