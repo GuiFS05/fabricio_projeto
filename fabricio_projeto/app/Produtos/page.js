@@ -48,46 +48,70 @@ export default function ProdutosPage() {
     setProdutoEditando(null);
   }
 
-  async function handleSubmit(e) {
-    e.preventDefault();
+  
+async function handleSubmit(e) {
+  e.preventDefault();
 
-    if (!nome.trim() || !categoria.trim() || Number(preco) <= 0 || Number(quantidade) < 0) {
-      alert('Preencha os campos obrigatórios corretamente.');
+  if (
+    !nome.trim() ||
+    !categoria.trim() ||
+    Number(preco) <= 0 ||
+    Number(quantidade) < 0
+  ) {
+    alert('Preencha os campos obrigatórios corretamente.');
+    return;
+  }
+
+  const dadosProduto = {
+    nome: nome.trim(),
+    categoria: categoria.trim(),
+    preco: Number(preco),
+    quantidade: Number(quantidade),
+    descricao: descricao.trim(),
+  };
+
+  try {
+    const editando = produtoEditando !== null;
+
+    const res = await fetch(
+      editando
+        ? `/api/produtos/${produtoEditando}`
+        : '/api/produtos',
+      {
+        method: editando ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(dadosProduto),
+      }
+    );
+
+    const resposta = await res.json().catch(() => null);
+
+    if (!res.ok) {
+      alert(resposta?.erro || 'Erro ao salvar o produto.');
       return;
     }
 
-    const dadosProduto = {
-      nome: nome.trim(),
-      categoria: categoria.trim(),
-      preco: Number(preco),
-      quantidade: Number(quantidade),
-      descricao: descricao.trim(),
-    };
-
-    if (produtoEditando !== null) {
+    if (editando) {
       setProdutos((atuais) =>
         atuais.map((produto) =>
-          produto.id === produtoEditando
-            ? { ...produto, ...dadosProduto }
-            : produto
+          produto.id === produtoEditando ? resposta : produto
         )
       );
-    } 
-  else {
-  const res = await fetch('/api/produtos', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(dadosProduto),
-  });
-  const resposta = await res.json();
-  if (!res.ok) {
-    alert(resposta.erro); 
-    return;
-  }
-    setProdutos((atuais) => [resposta, ...atuais]);
-  }
+    } else {
+      setProdutos((atuais) => [resposta, ...atuais]);
+    }
+
     limparFormulario();
+    alert(editando
+      ? 'Produto atualizado com sucesso!'
+      : 'Produto cadastrado com sucesso!'
+    );
+  } catch (error) {
+    console.error(error);
+    alert('Não foi possível conectar ao servidor.');
   }
+}
+
 
   function editarProduto(produto) {
     setProdutoEditando(produto.id);
