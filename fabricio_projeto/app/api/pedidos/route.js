@@ -2,8 +2,6 @@ import { supabase } from '@/lib/supabase';
 import { erro, falhaBanco } from '@/lib/respostas';
 import { CAMPOS, paraFront, lerPedido } from '@/lib/pedidos';
 
-export const dynamic = 'force-dynamic';
-
 export async function GET() {
   const { data, error } = await supabase
     .from('pedido')
