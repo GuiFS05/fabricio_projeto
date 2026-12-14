@@ -1,28 +1,12 @@
 import { supabase } from '@/lib/supabase';
 import { erro, falhaBanco } from '@/lib/respostas';
-
-const CAMPOS = `id_pedido, status, previsao, observacao,
-  pedido_prod(quant_prod, valor_unitario, produto(nome_prod), fornecedores(for_nome))`;
-
-function paraFront(p) {
-  const item = p.pedido_prod[0];
-  return {
-    id: p.id_pedido,
-    produto: item?.produto?.nome_prod ?? '-',
-    fornecedor: item?.fornecedores?.for_nome ?? '-',
-    quantidade: item?.quant_prod ?? 0,
-    valorUnitario: Number(item?.valor_unitario ?? 0),
-    previsao: p.previsao ?? 'A combinar',
-    status: p.status,
-    observacao: p.observacao ?? '',
-  };
-}
+import  { lerPedido } from '@/lib/pedidos'
 
 export async function GET() {
   const { data, error } = await supabase
     .from('pedido').select(CAMPOS).order('id_pedido', { ascending: false });
   if (error) return falhaBanco(error);
-  return Response.json(data.map(paraFront));
+  return Response.json(data.map(paraFront).select(CAMPOS));
 }
 
 export async function POST(request) {

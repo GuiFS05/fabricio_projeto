@@ -1,19 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { chamarApi } from '@/lib/chamarApi';
 import './style.css';
-
-function daApi(p) {
-  return {
-    id: p.id_produto,
-    nome: p.nome_prod ?? '',
-    categoria: p.tipo_prod ?? '',
-    preco: Number(p.preco ?? 0),
-    quantidade: p.quant_prod ?? 0,
-    descricao: p.descricao ?? '',
-    };
-  }
 
 export default function ProdutosPage() {
 
@@ -47,7 +35,7 @@ export default function ProdutosPage() {
   useEffect(() => {
   fetch('/api/produtos')
     .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-    .then((lista) => setProdutos(lista.map(daApi)))
+    .then((lista) => setProdutos(lista))
     .catch(() => alert('Erro ao carregar os produtos.'));
   }, []);
 
@@ -96,7 +84,7 @@ export default function ProdutosPage() {
     alert(resposta.erro); 
     return;
   }
-    setProdutos((atuais) => [daApi(resposta), ...atuais]);
+    setProdutos((atuais) => [resposta, ...atuais]);
   }
     limparFormulario();
   }
@@ -295,7 +283,7 @@ export default function ProdutosPage() {
 
               produtosFiltrados.map((produto) => (
 
-                <div key={produtos} className="item-produto">
+                <div key={produto.id} className="item-produto">
 
                   <div className="item-info">
                     <strong>{produto.nome}</strong>

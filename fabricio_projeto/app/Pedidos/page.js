@@ -1,6 +1,6 @@
 'use client';
 
-import { useState,useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import './style.css';
 
 export default function PedidosPage() {
@@ -25,12 +25,12 @@ export default function PedidosPage() {
 useEffect(() => {
   fetch('/api/pedidos')
     .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-    .then(setPedidos)
+    .then((lista) => setPedidos(lista))
     .catch(() => alert('Erro ao carregar os pedidos.'));
 
   fetch('/api/produtos')
     .then((res) => (res.ok ? res.json() : Promise.reject(res)))
-    .then(setProdutos)
+    .then((lista) => setProdutos(lista))
     .catch(() => alert('Erro ao carregar os produtos.'));
 }, []);
 
